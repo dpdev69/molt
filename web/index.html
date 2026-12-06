@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="molt-token" content="__MOLT_TOKEN__">
+  <title>Molt — Native Linux System Cleaner</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+              <rect x="2" y="2" width="28" height="28" rx="8" fill="url(#moleGrad)"/>
+              <path d="M8.5 20.5C8.5 14.7 11.8 10 16 10C20.2 10 23.5 14.7 23.5 20.5" stroke="#081016" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="13" cy="16.5" r="1.4" fill="#081016"/>
+              <circle cx="19" cy="16.5" r="1.4" fill="#081016"/>
+              <path d="M14.2 19.6L16 21.2L17.8 19.6" stroke="#081016" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <defs>
+                <linearGradient id="moleGrad" x1="4" y1="3" x2="29" y2="30" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#34d399"/>
+                  <stop offset="1" stop-color="#059669"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">Molt</span>
+            <span class="brand-sub">Linux Companion</span>
+          </div>
+        </div>
+        <button class="icon-btn mobile-close" id="sidebarClose" type="button" aria-label="Close navigation">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <nav class="nav-list" id="navList">
+        <button class="nav-item active" data-view="clean" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.7L19 9.5l-4.2 3.3 1.3 5.2L12 15.2 7.9 18l1.3-5.2L5 9.5l5.1-1.8L12 3z"/></svg>
+          <span>Clean</span>
+        </button>
+        <button class="nav-item" data-view="ai" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9h6v6H9zM9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></svg>
+          <span>AI Care</span>
+        </button>
+        <button class="nav-item" data-view="analyze" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="11" rx="1.5"/><rect x="13" y="3" width="8" height="6" rx="1.5"/><rect x="13" y="11" width="8" height="10" rx="1.5"/><rect x="3" y="16" width="8" height="5" rx="1.5"/></svg>
+          <span>Analyze</span>
+        </button>
+        <button class="nav-item" data-view="purge" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2M6 6l1 14a2 2 0 002 2h6a2 2 0 002-2l1-14"/><path d="M10 11v6M14 11v6"/></svg>
+          <span>Purge</span>
+        </button>
+        <button class="nav-item" data-view="installers" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/></svg>
+          <span>Installers</span>
+        </button>
+        <button class="nav-item" data-view="optimize" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+          <span>Optimize</span>
+        </button>
+        <button class="nav-item" data-view="status" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+          <span>Status</span>
+        </button>
+        <button class="nav-item" data-view="history" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span>History &amp; Schedule</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="health-mini" id="sidebarHealth">
+          <span class="dot dot-ok" id="sidebarHealthDot"></span>
+          <div class="health-mini-text">
+            <span class="health-mini-label" id="sidebarHost">Local Host</span>
+            <span class="health-mini-val" id="sidebarScore">Health --</span>
+          </div>
+        </div>
+        <div class="sidebar-meta">
+          <span class="pill-tag">100% Local</span>
+          <span class="version-tag">v1.0.0</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-menu" id="sidebarOpen" type="button" aria-label="Open navigation">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          </button>
+          <div>
+            <h1 class="view-title" id="viewTitle">System Clean</h1>
+            <p class="view-subtitle" id="viewSubtitle">Reclaim disk space safely across caches, logs, and temporary files</p>
+          </div>
+        </div>
+        <div class="topbar-right" id="topbarActions"></div>
+      </header>
+
+      <div class="view-container">
+        <!-- CLEAN VIEW -->
+        <section class="view-panel active" id="view-clean">
+          <div class="toolbar-card">
+            <div class="toolbar-group">
+              <span class="toolbar-label">Profile</span>
+              <div class="segmented" id="cleanProfileSeg">
+                <button type="button" class="seg-btn active" data-profile="safe">Safe</button>
+                <button type="button" class="seg-btn" data-profile="weekly">Weekly</button>
+                <button type="button" class="seg-btn" data-profile="deep">Deep</button>
+              </div>
+              <button type="button" class="btn btn-ghost" id="cleanRescanBtn">Rescan</button>
+            </div>
+            <div class="toolbar-group">
+              <label class="toggle-switch">
+                <input type="checkbox" id="cleanTrashToggle">
+                <span class="toggle-track"></span>
+                <span class="toggle-label">Move to Trash</span>
+              </label>
+              <button type="button" class="btn btn-secondary" id="cleanDryRunBtn">Dry-Run Preview</button>
+              <button type="button" class="btn btn-primary" id="cleanRunBtn">Clean Selected</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="cleanKpis">
+            <div class="kpi-card">
+              <span class="kpi-label">Reclaimable Space</span>
+              <span class="kpi-value accent-emerald" id="cleanTotalBytes">--</span>
+              <span class="kpi-sub" id="cleanTotalFiles">-- files</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Selected to Clean</span>
+              <span class="kpi-value" id="cleanSelectedBytes">--</span>
+              <span class="kpi-sub" id="cleanSelectedCats">0 categories selected</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Last Action Freed</span>
+              <span class="kpi-value accent-cyan" id="cleanLastFreed">--</span>
+              <span class="kpi-sub" id="cleanScanTime">Ready</span>
+            </div>
+          </div>
+
+          <div class="banner hidden" id="cleanBanner"></div>
+          <div class="category-list" id="cleanCategories"></div>
+        </section>
+
+        <!-- AI CARE VIEW -->
+        <section class="view-panel" id="view-ai">
+          <div class="toolbar-card">
+            <div class="toolbar-group">
+              <div class="pill-filters" id="aiToolFilters"></div>
+              <button type="button" class="btn btn-ghost" id="aiRescanBtn">Rescan</button>
+            </div>
+            <div class="toolbar-group">
+              <label class="toggle-switch">
+                <input type="checkbox" id="aiTrashToggle">
+                <span class="toggle-track"></span>
+                <span class="toggle-label">Move to Trash</span>
+              </label>
+              <button type="button" class="btn btn-secondary" id="aiDryRunBtn">Dry-Run Preview</button>
+              <button type="button" class="btn btn-primary" id="aiRunBtn">Clean Safe Caches</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label">Safe to Clean</span>
+              <span class="kpi-value accent-emerald" id="aiSafeBytes">--</span>
+              <span class="kpi-sub" id="aiSafeCount">0 items</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Manage Separately (Review Only)</span>
+              <span class="kpi-value accent-amber" id="aiReviewBytes">--</span>
+              <span class="kpi-sub" id="aiReviewCount">0 items preserved</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Detected AI Tools</span>
+              <span class="kpi-value accent-violet" id="aiToolCount">--</span>
+              <span class="kpi-sub">Active sessions &amp; databases protected</span>
+            </div>
+          </div>
+
+          <div class="banner hidden" id="aiBanner"></div>
+
+          <div class="split-sections">
+            <div class="section-block">
+              <div class="section-head">
+                <div>
+                  <h2 class="section-title"><span class="badge badge-ok">Safe</span> Safe to Clean</h2>
+                  <p class="section-desc">Caches, crash dumps, rotated logs, and superseded binaries</p>
+                </div>
+              </div>
+              <div class="card-grid" id="aiSafeList"></div>
+            </div>
+
+            <div class="section-block">
+              <div class="section-head">
+                <div>
+                  <h2 class="section-title"><span class="badge badge-warn">Review Only</span> Manage Separately</h2>
+                  <p class="section-desc">Models, browsers, memories, and tool installs — never auto-deleted</p>
+                </div>
+              </div>
+              <div class="card-grid" id="aiReviewList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ANALYZE VIEW -->
+        <section class="view-panel" id="view-analyze">
+          <div class="toolbar-card">
+            <form class="path-form" id="analyzeForm">
+              <input type="text" class="input-text" id="analyzePathInput" placeholder="~" aria-label="Directory path to analyze">
+              <select class="input-select" id="analyzeDepthSelect" aria-label="Scan depth">
+                <option value="2" selected>Depth 2</option>
+                <option value="3">Depth 3</option>
+                <option value="4">Depth 4</option>
+              </select>
+              <label class="toggle-switch compact">
+                <input type="checkbox" id="analyzeDiffToggle">
+                <span class="toggle-track"></span>
+                <span class="toggle-label">Diff</span>
+              </label>
+              <button type="submit" class="btn btn-primary" id="analyzeGoBtn">Analyze</button>
+            </form>
+            <div class="quick-jumps" id="analyzeQuickJumps">
+              <button type="button" class="chip" data-path="~">~</button>
+              <button type="button" class="chip" data-path="/var">/var</button>
+              <button type="button" class="chip" data-path="/var/log">/var/log</button>
+              <button type="button" class="chip" data-path="/tmp">/tmp</button>
+            </div>
+          </div>
+
+          <div class="analyze-meta-bar">
+            <div class="breadcrumbs" id="analyzeBreadcrumbs"></div>
+            <div class="analyze-stats" id="analyzeStats"></div>
+          </div>
+
+          <div class="panel-card treemap-card">
+            <div class="panel-head">
+              <h2 class="panel-title">Interactive Disk Treemap</h2>
+              <span class="panel-hint">Click any directory tile to drill down</span>
+            </div>
+            <div class="treemap-wrap" id="treemapWrap">
+              <svg id="treemapSvg" class="treemap-svg" role="img" aria-label="Disk usage treemap"></svg>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-head">
+              <h2 class="panel-title">Largest Files &amp; Directories</h2>
+              <span class="panel-hint" id="analyzeTableHint">Sorted by allocated size</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="analyzeTable">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th class="num">Size</th>
+                    <th class="bar-col">Share</th>
+                    <th class="num">Files</th>
+                    <th class="num">Delta</th>
+                  </tr>
+                </thead>
+                <tbody id="analyzeTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PURGE VIEW -->
+        <section class="view-panel" id="view-purge">
+          <div class="toolbar-card">
+            <div class="toolbar-group">
+              <label class="inline-field">
+                <span>Min Age (days)</span>
+                <input type="number" class="input-num" id="purgeMinAge" value="7" min="0" max="3650">
+              </label>
+              <button type="button" class="btn btn-ghost" id="purgeRescanBtn">Rescan</button>
+              <button type="button" class="btn btn-ghost" id="purgeSelectEligibleBtn">Select Eligible</button>
+              <button type="button" class="btn btn-ghost" id="purgeSelectNoneBtn">Clear</button>
+            </div>
+            <div class="toolbar-group">
+              <label class="toggle-switch">
+                <input type="checkbox" id="purgeTrashToggle">
+                <span class="toggle-track"></span>
+                <span class="toggle-label">Move to Trash</span>
+              </label>
+              <button type="button" class="btn btn-secondary" id="purgeDryRunBtn">Dry-Run</button>
+              <button type="button" class="btn btn-primary" id="purgeRunBtn">Purge Selected</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label">Artifacts Found</span>
+              <span class="kpi-value" id="purgeFoundBytes">--</span>
+              <span class="kpi-sub" id="purgeFoundCount">0 directories</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Selected to Purge</span>
+              <span class="kpi-value accent-emerald" id="purgeSelectedBytes">--</span>
+              <span class="kpi-sub" id="purgeSelectedCount">0 selected</span>
+            </div>
+          </div>
+
+          <div class="banner hidden" id="purgeBanner"></div>
+
+          <div class="panel-card">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th class="check-col"><input type="checkbox" id="purgeCheckAll" aria-label="Select all eligible artifacts"></th>
+                    <th>Artifact</th>
+                    <th>Project / Path</th>
+                    <th>Status</th>
+                    <th class="num">Age</th>
+                    <th class="num">Files</th>
+                    <th class="num">Size</th>
+                  </tr>
+                </thead>
+                <tbody id="purgeTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- INSTALLERS VIEW -->
+        <section class="view-panel" id="view-installers">
+          <div class="toolbar-card">
+            <div class="toolbar-group">
+              <label class="inline-field">
+                <span>Default Age (days)</span>
+                <input type="number" class="input-num" id="installerMinAge" value="14" min="0" max="3650">
+              </label>
+              <button type="button" class="btn btn-ghost" id="installerRescanBtn">Rescan</button>
+              <button type="button" class="btn btn-ghost" id="installerSelectOldBtn">Select Old</button>
+              <button type="button" class="btn btn-ghost" id="installerSelectNoneBtn">Clear</button>
+            </div>
+            <div class="toolbar-group">
+              <label class="toggle-switch">
+                <input type="checkbox" id="installerTrashToggle" checked>
+                <span class="toggle-track"></span>
+                <span class="toggle-label">Move to Trash</span>
+              </label>
+              <button type="button" class="btn btn-secondary" id="installerDryRunBtn">Dry-Run</button>
+              <button type="button" class="btn btn-primary" id="installerRunBtn">Remove Selected</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label">Installers Found</span>
+              <span class="kpi-value" id="installerTotalBytes">--</span>
+              <span class="kpi-sub" id="installerTotalCount">0 files</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Selected to Remove</span>
+              <span class="kpi-value accent-emerald" id="installerSelectedBytes">--</span>
+              <span class="kpi-sub" id="installerSelectedCount">0 selected</span>
+            </div>
+          </div>
+
+          <div class="banner hidden" id="installerBanner"></div>
+
+          <div class="panel-card">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th class="check-col"><input type="checkbox" id="installerCheckAll" aria-label="Select all installers"></th>
+                    <th>Installer</th>
+                    <th>Source</th>
+                    <th>Path</th>
+                    <th class="num">Age</th>
+                    <th class="num">Size</th>
+                  </tr>
+                </thead>
+                <tbody id="installerTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- OPTIMIZE VIEW -->
+        <section class="view-panel" id="view-optimize">
+          <div class="toolbar-card">
+            <div class="toolbar-group">
+              <label class="toggle-switch">
+                <input type="checkbox" id="optimizeSafeToggle" checked>
+                <span class="toggle-track"></span>
+                <span class="toggle-label">Safe Tasks Only</span>
+              </label>
+              <button type="button" class="btn btn-ghost" id="optimizeRescanBtn">Refresh Tasks</button>
+            </div>
+            <div class="toolbar-group">
+              <button type="button" class="btn btn-secondary" id="optimizeDryRunBtn">Dry-Run Preview</button>
+              <button type="button" class="btn btn-primary" id="optimizeRunBtn">Run Optimization</button>
+            </div>
+          </div>
+
+          <div class="banner hidden" id="optimizeBanner"></div>
+          <div class="card-grid" id="optimizeTaskList"></div>
+        </section>
+
+        <!-- STATUS VIEW -->
+        <section class="view-panel" id="view-status">
+          <div class="toolbar-card">
+            <div class="toolbar-group">
+              <span class="status-host-line" id="statusHostLine">Loading host telemetry...</span>
+            </div>
+            <div class="toolbar-group">
+              <label class="toggle-switch">
+                <input type="checkbox" id="statusAutoRefresh" checked>
+                <span class="toggle-track"></span>
+                <span class="toggle-label">Live 3s Refresh</span>
+              </label>
+              <button type="button" class="btn btn-ghost" id="statusRefreshBtn">Refresh Now</button>
+            </div>
+          </div>
+
+          <div class="status-top-grid">
+            <div class="panel-card gauge-card">
+              <div class="gauge-wrap">
+                <svg viewBox="0 0 120 120" class="gauge-svg">
+                  <circle cx="60" cy="60" r="50" class="gauge-bg"/>
+                  <circle cx="60" cy="60" r="50" class="gauge-fg" id="healthGaugeCircle" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+                </svg>
+                <div class="gauge-center">
+                  <span class="gauge-score" id="statusHealthScore">--</span>
+                  <span class="gauge-label">Health</span>
+                </div>
+              </div>
+              <div class="alerts-box" id="statusAlerts"></div>
+            </div>
+
+            <div class="metrics-grid">
+              <div class="metric-card">
+                <div class="metric-head">
+                  <span class="metric-title">CPU Load</span>
+                  <span class="metric-big accent-cyan" id="statusCpuPct">--%</span>
+                </div>
+                <div class="metric-sub" id="statusLoadAvg">Load: --</div>
+                <svg class="sparkline" id="sparkCpu" viewBox="0 0 200 44" preserveAspectRatio="none"></svg>
+                <div class="core-bars" id="statusCoreBars"></div>
+              </div>
+
+              <div class="metric-card">
+                <div class="metric-head">
+                  <span class="metric-title">Memory &amp; Swap</span>
+                  <span class="metric-big accent-emerald" id="statusMemPct">--%</span>
+                </div>
+                <div class="metric-sub" id="statusMemDetail">-- / --</div>
+                <div class="progress-bar"><div class="progress-fill emerald" id="statusMemBar"></div></div>
+                <div class="metric-sub swap-row" id="statusSwapDetail">Swap: --</div>
+                <div class="progress-bar slim"><div class="progress-fill amber" id="statusSwapBar"></div></div>
+                <svg class="sparkline" id="sparkMem" viewBox="0 0 200 36" preserveAspectRatio="none"></svg>
+              </div>
+
+              <div class="metric-card">
+                <div class="metric-head">
+                  <span class="metric-title">Disk I/O &amp; Network</span>
+                  <span class="metric-badge" id="statusUptime">Uptime --</span>
+                </div>
+                <div class="io-grid">
+                  <div class="io-stat">
+                    <span class="io-label">Disk Read</span>
+                    <span class="io-val" id="statusDiskR">-- MB/s</span>
+                  </div>
+                  <div class="io-stat">
+                    <span class="io-label">Disk Write</span>
+                    <span class="io-val" id="statusDiskW">-- MB/s</span>
+                  </div>
+                  <div class="io-stat">
+                    <span class="io-label">Net RX</span>
+                    <span class="io-val" id="statusNetRx">-- KB/s</span>
+                  </div>
+                  <div class="io-stat">
+                    <span class="io-label">Net TX</span>
+                    <span class="io-val" id="statusNetTx">-- KB/s</span>
+                  </div>
+                </div>
+                <svg class="sparkline" id="sparkIo" viewBox="0 0 200 36" preserveAspectRatio="none"></svg>
+              </div>
+
+              <div class="metric-card">
+                <div class="metric-head">
+                  <span class="metric-title">Services &amp; Thermals</span>
+                </div>
+                <div class="service-badges" id="statusServiceBadges"></div>
+                <div class="temp-list" id="statusTemps"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-head">
+              <h2 class="panel-title">Filesystems</h2>
+              <span class="panel-hint">Mounted local storage capacity &amp; inode utilization</span>
+            </div>
+            <div class="fs-list" id="statusFilesystems"></div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="panel-card">
+              <div class="panel-head">
+                <h2 class="panel-title">Top CPU Processes</h2>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table compact">
+                  <thead>
+                    <tr><th>PID</th><th>Process</th><th class="num">CPU %</th><th class="num">RSS</th></tr>
+                  </thead>
+                  <tbody id="statusTopCpu"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="panel-card">
+              <div class="panel-head">
+                <h2 class="panel-title">Top Memory Processes</h2>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table compact">
+                  <thead>
+                    <tr><th>PID</th><th>Process</th><th class="num">RSS</th><th class="num">CPU %</th></tr>
+                  </thead>
+                  <tbody id="statusTopMem"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- HISTORY & SCHEDULE VIEW -->
+        <section class="view-panel" id="view-history">
+          <div class="two-col-grid">
+            <div class="panel-card">
+              <div class="panel-head">
+                <h2 class="panel-title">Weekly Schedule</h2>
+                <button type="button" class="btn btn-ghost btn-sm" id="scheduleRefreshBtn">Refresh</button>
+              </div>
+              <div class="schedule-body" id="scheduleBody"></div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-head">
+                <h2 class="panel-title">System Doctor</h2>
+                <button type="button" class="btn btn-ghost btn-sm" id="doctorRefreshBtn">Run Checks</button>
+              </div>
+              <div class="doctor-list" id="doctorList"></div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-head">
+              <h2 class="panel-title">Cleanup History</h2>
+              <button type="button" class="btn btn-ghost btn-sm" id="historyRefreshBtn">Refresh</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Command</th>
+                    <th>Mode</th>
+                    <th class="num">Freed</th>
+                    <th class="num">Items</th>
+                    <th class="num">Duration</th>
+                    <th>Summary</th>
+                  </tr>
+                </thead>
+                <tbody id="historyTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- CONFIRMATION MODAL -->
+  <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modalTitle">Confirm Action</h3>
+        <button type="button" class="icon-btn" id="modalCloseBtn" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc" id="modalDesc"></p>
+        <div class="modal-meta" id="modalMeta"></div>
+        <div class="modal-trash-row hidden" id="modalTrashRow">
+          <label class="toggle-switch">
+            <input type="checkbox" id="modalTrashToggle">
+            <span class="toggle-track"></span>
+            <span class="toggle-label">Move deleted files to Trash instead of permanent removal</span>
+          </label>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" id="modalCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="modalConfirmBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING TREEMAP TOOLTIP -->
+  <div class="treemap-tooltip hidden" id="treemapTooltip"></div>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

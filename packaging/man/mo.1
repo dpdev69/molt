@@ -1,0 +1,100 @@
+.TH MO 1 "2026" "Molt 1.0.0" "User Commands"
+.SH NAME
+mo, molt \- fast, safe native C++20 Linux system cleaner, disk analyzer, and monitor
+.SH SYNOPSIS
+.B mo
+[\fICOMMAND\fR] [\fIOPTIONS\fR] [\fIARGS\fR...]
+.br
+.B molt
+[\fICOMMAND\fR] [\fIOPTIONS\fR] [\fIARGS\fR...]
+.SH DESCRIPTION
+.B Molt
+(\fBmo\fR / \fBmolt\fR) is a zero-dependency native C++20 Linux system cleaner,
+parallel hardlink-deduped disk analyzer, AI tool cache auditor, package uninstaller,
+and live health monitor with an embedded offline Web UI.
+.PP
+Invoking \fBmo\fR or \fBmolt\fR with no arguments in an interactive terminal opens the
+navigable TUI menu.
+.SH COMMANDS
+.TP
+.B clean
+Scan and clean user/system caches (\fB\-\-profile safe|weekly|deep\fR, \fB\-\-category\fR, \fB\-\-exclude\fR, \fB\-\-verbose\fR).
+.TP
+.B ai
+Audit and clean AI agent and local ML runtime caches while preserving auth tokens, configs, and active state.
+.TP
+.B analyze [\fIPATH\fR]
+Parallel, hardlink-deduped interactive disk space explorer (\fB\-\-depth\fR, \fB\-\-top\fR, \fB\-\-diff\fR).
+.TP
+.B purge [\fIPATHS\fR...]
+Find and remove stale project build artifacts (\fBnode_modules\fR, \fBtarget\fR, \fBvenv\fR, etc.; \fB\-\-min\-age\fR).
+.TP
+.B installer
+Find and remove stale installers (\fB.deb\fR, \fB.AppImage\fR, archives; \fB\-\-min\-age\fR).
+.TP
+.B uninstall [\fIPKG\fR]
+Interactive searchable package uninstaller and leftover config/cache scanner.
+.TP
+.B optimize
+Safe system maintenance (systemd journal vacuum, font/icon/desktop caches; \fB\-\-safe\fR).
+.TP
+.B status
+System health score, CPU/RAM/disk/network/thermal telemetry, and top processes (\fB\-w\fR, \fB\-\-watch\fR).
+.TP
+.B history
+Show past cleanup runs and total space reclaimed (\fB\-\-last N\fR).
+.TP
+.B doctor
+Run host diagnostics and safety checks.
+.TP
+.B whitelist [list|add|remove]
+Manage paths excluded from cleanup scans.
+.TP
+.B config
+Display active configuration (\fI~/.config/molt/config.json\fR).
+.TP
+.B schedule [status|install|uninstall|enable|disable]
+Manage the weekly systemd user cleanup timer.
+.TP
+.B completion [bash|zsh]
+Print shell completion script for \fBmo\fR and \fBmolt\fR.
+.TP
+.B ui
+Start the embedded offline local Web UI (\fB\-\-host\fR, \fB\-\-port\fR, default \fI127.0.0.1:8765\fR).
+.SH COMMON OPTIONS
+.TP
+.BR \-n ", " \-\-dry\-run
+Preview actions without deleting or modifying files.
+.TP
+.BR \-y ", " \-\-yes
+Skip confirmation prompts (required for destructive actions in non-TTY scripts).
+.TP
+.B \-\-json
+Emit machine-readable JSON output.
+.TP
+.B \-\-trash
+Move removed files to Freedesktop Trash instead of permanent deletion.
+.TP
+.B \-\-no\-tui
+Disable interactive terminal UI.
+.TP
+.BR \-v ", " \-\-version
+Print version information.
+.TP
+.BR \-h ", " \-\-help
+Show usage summary.
+.SH FILES
+.TP
+.I ~/.config/molt/config.json
+Persistent defaults (trash behavior, journal vacuum limits, age thresholds).
+.TP
+.I ~/.config/molt/protected.txt
+User-defined hard-protected subtrees (never deleted, even with \fB\-\-yes\fR).
+.TP
+.I ~/.config/molt/whitelist.txt
+Paths excluded from cleanup scans.
+.SH ATTRIBUTION & LICENSE
+Inspired by \fBtw93/Mole\fR (Tw93). Molt is an independent, clean-room native Linux C++20
+implementation with no shared code or affiliation.
+.PP
+Released under the MIT License.

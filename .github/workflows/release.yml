@@ -1,0 +1,165 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release version tag (e.g. v1.0.0)'
+        required: false
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-22.04
+          - arch: arm64
+            runner: ubuntu-22.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build/test dependencies
+        run: sudo apt-get update && sudo apt-get install -y jq dpkg-dev
+
+      - name: Determine release version
+        id: ver
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+            TAG="${{ inputs.tag }}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Build self-contained binary, test, .deb, and tarball
+        run: |
+          make -j"$(nproc)" VERSION="${{ steps.ver.outputs.version }}" ARCH_FLAGS= STATIC_STDLIB=1 all
+          make VERSION="${{ steps.ver.outputs.version }}" ARCH_FLAGS= STATIC_STDLIB=1 test deb tarball
+          ldd build/mo
+          dpkg-deb --info "build/molt_${{ steps.ver.outputs.version }}_${{ matrix.arch }}.deb"
+          dpkg-deb --contents "build/molt_${{ steps.ver.outputs.version }}_${{ matrix.arch }}.deb"
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: molt-${{ matrix.arch }}
+          path: |
+            build/molt_*.deb
+            build/molt-*.tar.gz
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Generate SHA256SUMS
+        run: |
+          (cd dist && sha256sum molt-*.tar.gz molt_*.deb > SHA256SUMS)
+          cat dist/SHA256SUMS
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/molt-*.tar.gz
+            dist/molt_*.deb
+            dist/SHA256SUMS
+
+  publish-apt-repo:
+    needs: release
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-22.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check if APT_GPG_PRIVATE_KEY is configured
+        id: check_gpg
+        env:
+          APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
+        run: |
+          if [[ -n "$APT_GPG_PRIVATE_KEY" ]]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "APT_GPG_PRIVATE_KEY not configured; skipping GitHub Pages APT repository update."
+          fi
+
+      - name: Download .deb artifacts
+        if: steps.check_gpg.outputs.enabled == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          path: apt-debs
+          pattern: molt-*
+          merge-multiple: true
+
+      - name: Build signed APT repository
+        if: steps.check_gpg.outputs.enabled == 'true'
+        env:
+          APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
+          APT_GPG_PASSPHRASE: ${{ secrets.APT_GPG_PASSPHRASE }}
+        run: |
+          sudo apt-get update && sudo apt-get install -y dpkg-dev gnupg apt-utils
+          printf '%s' "$APT_GPG_PRIVATE_KEY" | gpg --batch --import
+
+          mkdir -p site/apt/pool/main site/apt/dists/stable/main/binary-amd64 site/apt/dists/stable/main/binary-arm64
+          cp apt-debs/molt_*.deb site/apt/pool/main/
+
+          gpg --armor --export > site/apt/molt.gpg
+
+          pushd site/apt >/dev/null
+          dpkg-scanpackages --arch amd64 pool/main > dists/stable/main/binary-amd64/Packages
+          gzip -9 -k -f dists/stable/main/binary-amd64/Packages
+          dpkg-scanpackages --arch arm64 pool/main > dists/stable/main/binary-arm64/Packages
+          gzip -9 -k -f dists/stable/main/binary-arm64/Packages
+
+          apt-ftparchive \
+            -o APT::FTPArchive::Release::Origin="Molt" \
+            -o APT::FTPArchive::Release::Label="Molt APT Repository" \
+            -o APT::FTPArchive::Release::Suite="stable" \
+            -o APT::FTPArchive::Release::Codename="stable" \
+            -o APT::FTPArchive::Release::Architectures="amd64 arm64" \
+            -o APT::FTPArchive::Release::Components="main" \
+            release dists/stable > dists/stable/Release
+
+          GPG_OPTS=(--batch --yes --pinentry-mode loopback)
+          if [[ -n "${APT_GPG_PASSPHRASE:-}" ]]; then
+            GPG_OPTS+=(--passphrase "$APT_GPG_PASSPHRASE")
+          fi
+          gpg "${GPG_OPTS[@]}" -abs -o dists/stable/Release.gpg dists/stable/Release
+          gpg "${GPG_OPTS[@]}" --clearsign -o dists/stable/InRelease dists/stable/Release
+          popd >/dev/null
+
+      - name: Upload Pages artifact
+        if: steps.check_gpg.outputs.enabled == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy APT repository to GitHub Pages
+        if: steps.check_gpg.outputs.enabled == 'true'
+        id: deployment
+        uses: actions/deploy-pages@v4

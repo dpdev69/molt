@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install test dependencies
+        run: sudo apt-get update && sudo apt-get install -y jq
+
+      - name: Build and run test suite
+        run: make ARCH_FLAGS= LTO_FLAGS= all test
+
+      - name: Verify Debian package build & shell scripts
+        run: |
+          bash -n install.sh scripts/build_deb.sh
+          make ARCH_FLAGS= LTO_FLAGS= deb
+          dpkg-deb --info build/molt_*.deb
+          dpkg-deb --contents build/molt_*.deb
+
+      - name: Verify embedded web assets are in sync
+        run: |
+          make -B web
+          git diff --exit-code include/mole/web_assets.hpp
