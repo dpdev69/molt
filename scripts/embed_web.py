@@ -78,12 +78,69 @@ def embed(web_dir: str, out_hpp: str) -> None:
     os.replace(tmp_path, out_hpp)
 
 
+def verify(web_dir: str, hpp_path: str) -> bool:
+    with open(hpp_path, "r", encoding="utf-8") as f:
+        hpp = f.read()
+
+    # 1. Verify kIndexHtml matches minified web/index.html
+    with open(os.path.join(web_dir, "index.html"), "r", encoding="utf-8") as f:
+        expected_html = minify_html(f.read())
+
+    m_html = re.search(
+        r'inline constexpr const char\* kIndexHtml = R"([^"(]*)\((.*?)\)\1";',
+        hpp,
+        flags=re.DOTALL,
+    )
+    if not m_html:
+        sys.stderr.write(f"Error: kIndexHtml not found in {hpp_path}\n")
+        return False
+    if m_html.group(2) != expected_html:
+        sys.stderr.write("Error: embedded kIndexHtml does not match web/index.html\n")
+        return False
+
+    # 2. Verify gzipped byte arrays decompress byte-for-byte to web/styles.css and web/app.js
+    for filename, var_name in [("styles.css", "kStylesCssGz"), ("app.js", "kAppJsGz")]:
+        with open(os.path.join(web_dir, filename), "rb") as f:
+            expected_raw = f.read()
+
+        m_arr = re.search(
+            rf"inline constexpr unsigned char {var_name}\[\] = \{{(.*?)\}};\s*"
+            rf"inline constexpr size_t {var_name}Len = (\d+);",
+            hpp,
+            flags=re.DOTALL,
+        )
+        if not m_arr:
+            sys.stderr.write(f"Error: {var_name} not found in {hpp_path}\n")
+            return False
+
+        hex_bytes = re.findall(r"0x([0-9a-fA-F]{2})", m_arr.group(1))
+        gz_data = bytes(int(h, 16) for h in hex_bytes)
+        declared_len = int(m_arr.group(2))
+        if len(gz_data) != declared_len:
+            sys.stderr.write(
+                f"Error: {var_name} length mismatch ({len(gz_data)} != {declared_len})\n"
+            )
+            return False
+
+        actual_raw = gzip.decompress(gz_data)
+        if actual_raw != expected_raw:
+            sys.stderr.write(
+                f"Error: decompressed {var_name} does not match web/{filename}\n"
+            )
+            return False
+
+    print("Embedded web assets match web/ sources.")
+    return True
+
+
 def main() -> int:
-    if len(sys.argv) != 3:
-        sys.stderr.write("Usage: embed_web.py <web_dir> <out_hpp>\n")
-        return 1
-    embed(sys.argv[1], sys.argv[2])
-    return 0
+    if len(sys.argv) == 4 and sys.argv[1] == "--check":
+        return 0 if verify(sys.argv[2], sys.argv[3]) else 1
+    if len(sys.argv) == 3:
+        embed(sys.argv[1], sys.argv[2])
+        return 0
+    sys.stderr.write("Usage: embed_web.py [--check] <web_dir> <out_hpp>\n")
+    return 1
 
 
 if __name__ == "__main__":

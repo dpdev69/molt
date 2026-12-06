@@ -28,6 +28,4 @@ jobs:
           dpkg-deb --contents build/molt_*.deb
 
       - name: Verify embedded web assets are in sync
-        run: |
-          make -B web
-          git diff --exit-code include/mole/web_assets.hpp
+        run: python3 scripts/embed_web.py --check web include/mole/web_assets.hpp
